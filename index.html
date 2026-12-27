@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="App simples e offline para controle de pedidos com campos editáveis de produto, quantidade e valor." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Pedidos" />
+  <title>Planilha de Pedidos</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="Ícone Planilha de Pedidos" class="brand-icon" />
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Planilha de Pedidos</h1>
+            <span id="save-indicator" class="save-badge">Salvo</span>
+          </div>
+          <p id="header-subtitle" class="brand-sub">Carregando...</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-install-header" type="button" class="btn btn-sm" title="Adicionar atalho na tela inicial">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>
+          <span>Atalho</span>
+        </button>
+
+        <button id="btn-copy-whatsapp" type="button" class="btn btn-primary btn-desktop-only">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Copiar resumo</span>
+        </button>
+
+        <div class="menu-wrap">
+          <button id="btn-menu" type="button" class="btn btn-icon" aria-haspopup="true" aria-expanded="false" aria-label="Mais opções">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </button>
+
+          <div id="menu-dropdown" class="menu-dropdown hidden" role="menu">
+            <button id="menu-import" type="button" class="menu-item" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Importar planilha (CSV / Colar)
+            </button>
+            <button id="menu-export-csv" type="button" class="menu-item" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exportar CSV (Excel / Sheets)
+            </button>
+            <button id="menu-copy-tsv" type="button" class="menu-item" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+              Copiar tabela p/ colar no Sheets
+            </button>
+            <button id="menu-load-sample" type="button" class="menu-item" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Carregar exemplo de teste
+            </button>
+            <div class="menu-divider"></div>
+            <button id="menu-zero-qty" type="button" class="menu-item" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              Zerar quantidades deste pedido
+            </button>
+            <button id="menu-clear-all" type="button" class="menu-item danger" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              Limpar todos os dados
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Install on Android home screen banner -->
+    <section id="install-banner" class="install-banner" aria-label="Adicionar atalho na tela inicial">
+      <div class="install-banner-info">
+        <p class="install-banner-title">Coloque na tela inicial do celular</p>
+        <p class="install-banner-sub">Abre como app e funciona mesmo sem internet.</p>
+      </div>
+      <div class="install-banner-actions">
+        <button id="btn-install-banner" type="button" class="btn btn-primary btn-sm">Instalar app</button>
+        <button id="btn-install-dismiss" type="button" class="btn btn-icon" style="width:32px;height:32px" aria-label="Fechar aviso">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Summary cards -->
+    <section class="stats-grid" aria-label="Resumo do pedido">
+      <div class="stat-card stat-card-total">
+        <span class="stat-label">Total geral</span>
+        <span id="stat-total" class="stat-value stat-value-lg tabular">R$ 0,00</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Volumes / Qtd</span>
+        <span id="stat-qty" class="stat-value tabular">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Produtos c/ pedido</span>
+        <span id="stat-active" class="stat-value tabular">0 / 0</span>
+      </div>
+    </section>
+
+    <!-- Quick start import banner (shown automatically while no products are entered yet) -->
+    <section id="welcome-card" class="welcome-card hidden">
+      <div>
+        <h2 class="welcome-title">Sua lista está pronta para receber seus produtos</h2>
+        <p class="welcome-desc">Seus dados ficam salvos <strong>somente neste aparelho</strong>. Digite direto nos espaços abaixo ou traga sua planilha em segundos:</p>
+      </div>
+      <div class="welcome-actions">
+        <button id="btn-welcome-import" type="button" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Importar planilha (CSV / Colar)
+        </button>
+        <button id="btn-welcome-sample" type="button" class="btn">Ver com exemplo</button>
+      </div>
+    </section>
+
+    <!-- Order / Client selector -->
+    <section class="panel order-bar" aria-label="Selecionar cliente ou pedido">
+      <div class="order-bar-left">
+        <label for="order-select" class="order-label">Nome:</label>
+        <select id="order-select" class="field order-select"></select>
+        <button id="btn-rename-order" type="button" class="btn btn-icon" title="Renomear pedido ou cliente" aria-label="Renomear pedido ou cliente">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </button>
+        <button id="btn-delete-order" type="button" class="btn btn-icon hidden" title="Excluir pedido ou cliente" aria-label="Excluir pedido ou cliente" style="color:var(--danger)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>
+      </div>
+
+      <button id="btn-new-order" type="button" class="btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Novo nome / cliente
+      </button>
+    </section>
+
+    <!-- Search and filters -->
+    <section class="controls-row">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search-input" type="search" class="field search-input" placeholder="Buscar produto..." />
+      </div>
+
+      <div class="filter-strip" role="tablist" aria-label="Filtrar produtos">
+        <button data-filter="all" type="button" class="filter-btn active">Todos</button>
+        <button data-filter="active" type="button" class="filter-btn">Com pedido</button>
+        <button data-filter="empty" type="button" class="filter-btn">Zerados</button>
+        <button data-filter="blank" type="button" class="filter-btn">Espaços extras</button>
+      </div>
+    </section>
+
+    <!-- Desktop Table -->
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:42px;text-align:center">#</th>
+            <th>Produto / Nome</th>
+            <th style="width:170px;text-align:center">Quantidade</th>
+            <th style="width:150px;text-align:right">Valor unit. (R$)</th>
+            <th style="width:140px;text-align:right">Total</th>
+            <th style="width:46px"></th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2" style="font-size:12px;color:var(--text-muted)">TOTAL DO PEDIDO</td>
+            <td id="tfoot-qty" class="tabular" style="text-align:center">0</td>
+            <td></td>
+            <td id="tfoot-total" class="tabular" style="text-align:right;font-size:16px">R$ 0,00</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <!-- Mobile Card List -->
+    <section id="mobile-list" class="mobile-list"></section>
+
+    <!-- Add Extra Rows -->
+    <section class="add-rows-bar">
+      <button id="btn-add-one" type="button" class="btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary)"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Adicionar produto
+      </button>
+      <button id="btn-add-five" type="button" class="btn">+ 5 espaços em branco</button>
+    </section>
+
+    <p class="privacy-note">
+      <strong>Privacidade:</strong> seus produtos, quantidades e valores ficam salvos apenas no seu aparelho (sem envio para servidores). Use <strong>Opções → Importar</strong> para trazer sua planilha ou <strong>Exportar CSV</strong> para salvar cópia.
+    </p>
+  </main>
+
+  <!-- Mobile sticky bottom bar -->
+  <div class="mobile-bottom-bar">
+    <div>
+      <span class="bottom-total-label">Total · <span id="mobile-bar-qty" class="tabular">0</span> un.</span>
+      <span id="mobile-bar-total" class="bottom-total-value tabular">R$ 0,00</span>
+    </div>
+    <button id="btn-copy-whatsapp-mobile" type="button" class="btn btn-primary">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Copiar resumo</span>
+    </button>
+  </div>
+
+  <!-- Order Name Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div>
+        <h2 id="modal-title" class="modal-title">Novo nome / cliente</h2>
+        <p id="modal-desc" class="modal-desc">Cria um novo pedido mantendo os produtos e preços atuais.</p>
+      </div>
+      <form id="modal-form" style="display:flex;flex-direction:column;gap:14px">
+        <input id="modal-input" type="text" maxlength="60" class="field" placeholder="Ex.: Pedido da Semana ou Nome do Cliente" required />
+        <label id="modal-copy-wrap" class="checkbox-row">
+          <input id="modal-copy-qty" type="checkbox" />
+          <span>Manter as quantidades atuais (desmarque para começar zerado)</span>
+        </label>
+        <div class="modal-actions">
+          <button id="modal-cancel" type="button" class="btn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import Spreadsheet Modal -->
+  <div id="import-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div>
+        <h2 class="modal-title">Importar planilha</h2>
+        <p class="modal-desc">Selecione um arquivo <strong>.CSV / .TSV</strong> ou cole as linhas copiadas direto do Google Sheets ou Excel.</p>
+      </div>
+
+      <label class="file-drop">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Escolher arquivo CSV / TSV</span>
+        <input id="import-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" class="hidden" />
+      </label>
+
+      <textarea id="import-text" class="field import-textarea" placeholder="Ou cole aqui as linhas copiadas da planilha&#10;Ex.:&#10;10&#9;Produto A&#9;25,50&#10;5&#9;Produto B&#9;18,00"></textarea>
+
+      <label class="checkbox-row">
+        <input id="import-replace" type="checkbox" checked />
+        <span>Substituir os itens atuais deste pedido (sempre adiciona 5 espaços extras livres no final)</span>
+      </label>
+
+      <div class="modal-actions">
+        <button id="import-cancel" type="button" class="btn">Cancelar</button>
+        <button id="import-confirm" type="button" class="btn btn-primary">Importar agora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install / Shortcut Guide Modal -->
+  <div id="install-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div>
+        <h2 class="modal-title">Adicionar atalho na tela inicial</h2>
+        <p id="install-modal-desc" class="modal-desc">Siga estes passos no <strong>Google Chrome (Android)</strong> para criar o ícone do app na tela inicial:</p>
+      </div>
+
+      <ol class="steps-list">
+        <li>Toque no menu de <strong>3 pontinhos (⋮)</strong> no canto superior direito do Chrome.</li>
+        <li>Toque em <strong>Adicionar à tela inicial</strong> (ou <strong>Instalar app</strong>).</li>
+        <li>Confirme em <strong>Instalar</strong>. O ícone <strong>Pedidos</strong> vai aparecer na sua tela inicial.</li>
+      </ol>
+
+      <div class="modal-actions">
+        <button id="install-modal-prompt" type="button" class="btn btn-primary hidden">Instalar agora</button>
+        <button id="install-modal-close" type="button" class="btn">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div>
+        <h2 id="confirm-title" class="modal-title">Confirmar</h2>
+        <p id="confirm-desc" class="modal-desc"></p>
+      </div>
+      <div class="modal-actions">
+        <button id="confirm-cancel" type="button" class="btn">Cancelar</button>
+        <button id="confirm-ok" type="button" class="btn btn-danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button id="toast-action" type="button" class="toast-btn hidden"></button>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
